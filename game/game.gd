@@ -5,6 +5,9 @@ const MAIN_MENU_PATH: String = "res://menu/main_menu.tscn"
 
 @onready var level: Node2D = $Level
 @onready var hud: CanvasLayer = $HUD
+@onready var fire_sound: AudioStreamPlayer = $FireSound
+@onready var destruction_sound: AudioStreamPlayer = $DestructionSound
+@onready var miss_sound: AudioStreamPlayer = $MissSound
 
 
 func _ready() -> void:
@@ -12,7 +15,12 @@ func _ready() -> void:
 
 
 func _on_word_submitted(word: String) -> void:
+	fire_sound.play()
 	var hit: bool = level.fire_at_word(word)
+	if hit:
+		destruction_sound.play()
+	else:
+		miss_sound.play()
 	hud.show_shot_result(hit)
 
 

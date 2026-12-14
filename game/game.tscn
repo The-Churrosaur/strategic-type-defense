@@ -1,8 +1,11 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://levels/starter_level.tscn" id="2_level"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+[ext_resource type="AudioStream" path="res://assets/sfx/fire.wav" id="4_fire"]
+[ext_resource type="AudioStream" path="res://assets/sfx/destruction.wav" id="5_destruction"]
+[ext_resource type="AudioStream" path="res://assets/sfx/miss.wav" id="6_miss"]
 
 [node name="Game" type="Node"]
 script = ExtResource("1_game")
@@ -10,6 +13,18 @@ script = ExtResource("1_game")
 [node name="Level" parent="." instance=ExtResource("2_level")]
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="FireSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_fire")
+volume_db = -6.0
+
+[node name="DestructionSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_destruction")
+volume_db = -5.0
+
+[node name="MissSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_miss")
+volume_db = -8.0
 
 [node name="Navigation" type="CanvasLayer" parent="."]
 

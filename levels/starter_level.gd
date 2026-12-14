@@ -6,19 +6,20 @@ signal breaches_changed(count: int)
 var _breaches: int = 0
 
 @onready var enemies: Node2D = $Enemies
-@onready var wave_spawner: Node = $WaveSpawner
+@onready var wave_spawner: WaveSpawner = $WaveSpawner
+@onready var wave_runner: WaveRunner = $WaveRunner
 @onready var player_controller: Node = $PlayerController
 @onready var defense_line: Line2D = $DefenseLine
 
 
 func _ready() -> void:
-	wave_spawner.start(defense_line.position.y)
+	wave_spawner.setup(defense_line.position.y)
+	wave_runner.start()
 
 
 func fire_at_word(word: String) -> bool:
 	for enemy: Enemy in enemies.get_children():
 		if enemy.active and enemy.word == word:
-			# Capture the target position for the shot before resolving the enemy.
 			player_controller.fire(enemy)
 			enemy.destroy()
 			return true
