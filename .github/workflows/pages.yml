@@ -64,6 +64,14 @@ jobs:
             test -s "builds/web/$file"
           done
 
+      - name: Check both game modes in the exported pack
+        shell: bash
+        run: |
+          pack="$GITHUB_WORKSPACE/builds/web/index.pck"
+          check_script="$GITHUB_WORKSPACE/.github/scripts/check_web_pack.gd"
+          check_dir="$(mktemp -d)"
+          "$HOME/godot-web-bin/godot" --headless --path "$check_dir" --main-pack "$pack" --script "$check_script"
+
       - name: Upload the Pages build
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
