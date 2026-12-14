@@ -1,15 +1,37 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://lit6itrxdn7l"]
 
-[ext_resource type="Script" path="res://enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://ccdyae8gvkxb" path="res://enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://df8bdalqqeq5y" path="res://assets/kyle/kyleshell.png" id="2_a6vjd"]
+[ext_resource type="Texture2D" uid="uid://dfqgp4020lbjc" path="res://assets/kyle/kyleflare.png" id="3_07tka"]
+[ext_resource type="Texture2D" uid="uid://b8xj2ie4smq4g" path="res://assets/kyle/kyleflare2.png" id="4_3t1x0"]
+[ext_resource type="PackedScene" uid="uid://b6ku536lrskji" path="res://enemies/EnemyExplosion.tscn" id="5_07tka"]
 
-[node name="Enemy" type="Node2D"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_epsnb"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_07tka")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_3t1x0")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Enemy" type="Node2D" unique_id=398363661]
 script = ExtResource("1_enemy")
 
-[node name="Placeholder" type="Polygon2D" parent="."]
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="Placeholder" type="Polygon2D" parent="Visuals" unique_id=838995363]
+visible = false
 color = Color(0.98, 0.54, 0.42, 1)
 polygon = PackedVector2Array(0, -13, 9, -4, 6, 8, 0, 14, -6, 8, -9, -4)
 
-[node name="WordLabel" type="Label" parent="."]
+[node name="WordLabel" type="Label" parent="Visuals" unique_id=401668972]
+unique_name_in_owner = true
 offset_left = -76.0
 offset_top = -41.0
 offset_right = 76.0
@@ -18,4 +40,22 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
-mouse_filter = 2
+
+[node name="Kyleship" type="Sprite2D" parent="Visuals" unique_id=1815866294]
+position = Vector2(0.05000496, 9.350004)
+rotation = 3.1415925
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("2_a6vjd")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals" unique_id=2008554337]
+position = Vector2(0.050004967, 9.350005)
+rotation = 3.1415925
+scale = Vector2(0.09, 0.09)
+sprite_frames = SubResource("SpriteFrames_epsnb")
+autoplay = "default"
+frame_progress = 0.70276266
+
+[node name="EnemyExplosion" parent="." unique_id=1345016668 instance=ExtResource("5_07tka")]
+scale = Vector2(0.2, 0.2)
+
+[editable path="EnemyExplosion"]

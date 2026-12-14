@@ -14,6 +14,8 @@ var _wave_number: int = 0
 var _run_ended: bool = false
 
 @onready var hud: CanvasLayer = $HUD
+@onready var navigation: CanvasLayer = $Navigation
+@onready var pause_menu: CanvasLayer = $PauseMenu
 @onready var fire_sound: AudioStreamPlayer = $FireSound
 @onready var destruction_sound: AudioStreamPlayer = $DestructionSound
 @onready var miss_sound: AudioStreamPlayer = $MissSound
@@ -40,7 +42,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_word_submitted(word: String) -> void:
-	if _run_ended:
+	if _run_ended or get_tree().paused:
 		return
 	fire_sound.play()
 	var target: Enemy = _level.fire_at_word(word)
@@ -73,6 +75,7 @@ func _on_breaches_changed(count: int) -> void:
 	if breach_limit == 0 or count < breach_limit:
 		return
 	_run_ended = true
+	navigation.hide()
 	_level.stop()
 	set_physics_process(false)
 	if _score == null:
@@ -89,9 +92,21 @@ func _on_restart_requested() -> void:
 		push_error("Could not restart the game scene (%s)." % error_string(result))
 
 
-func _on_menu_button_pressed() -> void:
-	var result: Error = get_tree().change_scene_to_file(MAIN_MENU_PATH)
+func _on_pause_toggle_requested() -> void:
+	if _run_ended:
+		return
+	var paused: bool = not get_tree().paused
+	get_tree().paused = paused
+	hud.set_typing_paused(paused)
+	navigation.visible = not paused
+	pause_menu.visible = paused
+
+
+func _on_menu_requested() -> void:
+	var tree: SceneTree = get_tree()
+	var result: Error = tree.change_scene_to_file(MAIN_MENU_PATH)
 	if result == OK:
+		tree.paused = false
 		EventBus.run_left.emit()
 	else:
 		push_error("Could not return to the main menu (%s)." % error_string(result))

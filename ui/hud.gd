@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal word_submitted(word: String)
 signal restart_requested
+signal menu_requested
 
 @onready var typing_box: LineEdit = %TypingBox
 @onready var shot_feedback: Label = %ShotFeedback
@@ -13,10 +14,33 @@ signal restart_requested
 @onready var run_over_panel: PanelContainer = %RunOverPanel
 @onready var run_summary: Label = %RunSummary
 @onready var retry_button: Button = %RetryButton
+@onready var back_to_menu_button: Button = %BackToMenu
 
 
 func _ready() -> void:
 	typing_box.grab_focus()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not run_over_panel.visible or get_viewport().gui_get_focus_owner() != null:
+		return
+	# Wait for deliberate keyboard navigation so Space cannot retry as the run ends.
+	if event.is_action_pressed(&"ui_focus_prev", false, true):
+		back_to_menu_button.grab_focus()
+	elif event.is_action_pressed(&"ui_focus_next", false, true):
+		retry_button.grab_focus()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func set_typing_paused(paused: bool) -> void:
+	if paused:
+		typing_box.release_focus()
+		typing_box.focus_mode = Control.FOCUS_NONE
+	else:
+		typing_box.focus_mode = Control.FOCUS_ALL
+		typing_box.grab_focus()
 
 
 func _on_typing_box_gui_input(event: InputEvent) -> void:
@@ -54,16 +78,19 @@ func show_score(wave: int, points: int, streak: int, combo: float, wpm: float) -
 func show_run_over(wave: int, points: int, kills: int, best_streak: int) -> void:
 	typing_box.editable = false
 	typing_box.clear()
-	typing_box.release_focus()
+	set_typing_paused(true)
 	feedback_timer.stop()
 	_on_feedback_timer_timeout()
 	run_summary.text = "Score %d\nWave %d   ·   %d destroyed   ·   Best streak %d" % [points, wave, kills, best_streak]
 	run_over_panel.show()
-	retry_button.grab_focus()
 
 
 func _on_retry_button_pressed() -> void:
 	restart_requested.emit()
+
+
+func _on_back_to_menu_pressed() -> void:
+	menu_requested.emit()
 
 
 func _on_feedback_timer_timeout() -> void:

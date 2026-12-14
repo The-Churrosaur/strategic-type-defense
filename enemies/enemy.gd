@@ -11,7 +11,9 @@ var word: String
 var defense_y: float
 var active: bool = true
 
-@onready var word_label: Label = $WordLabel
+@onready var visuals: Node2D = $Visuals
+@onready var word_label: Label = %WordLabel
+@onready var explosion: EnemyExplosion = $EnemyExplosion
 
 
 func _ready() -> void:
@@ -28,9 +30,12 @@ func _physics_process(delta: float) -> void:
 
 
 func destroy() -> void:
-	# Resolve the enemy before the fade so it can neither be targeted nor breach.
+	if not active:
+		return
+	# Resolve the enemy immediately while its visuals finish playing.
 	active = false
 	set_physics_process(false)
 	var fade: Tween = create_tween()
-	fade.tween_property(self, "modulate:a", 0.0, 0.16)
-	fade.tween_callback(queue_free)
+	fade.tween_property(visuals, "modulate:a", 0.0, 0.16)
+	explosion.finished.connect(queue_free, CONNECT_ONE_SHOT)
+	explosion.play()

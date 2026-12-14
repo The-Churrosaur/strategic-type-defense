@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://levels/starter_level.tscn" id="2_level"]
@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://assets/sfx/fire.wav" id="4_fire"]
 [ext_resource type="AudioStream" path="res://assets/sfx/destruction.wav" id="5_destruction"]
 [ext_resource type="AudioStream" path="res://assets/sfx/miss.wav" id="6_miss"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="7_pause"]
 
 [node name="Game" type="Node"]
 script = ExtResource("1_game")
@@ -27,13 +28,19 @@ volume_db = -8.0
 
 [node name="Navigation" type="CanvasLayer" parent="."]
 
-[node name="MenuButton" type="Button" parent="Navigation"]
+[node name="PauseButton" type="Button" parent="Navigation"]
+focus_mode = 0
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 144.0
+offset_right = 118.0
 offset_bottom = 48.0
-text = "Back to Menu"
+text = "Pause (Esc)"
 
-[connection signal="pressed" from="Navigation/MenuButton" to="." method="_on_menu_button_pressed"]
+[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+
+[connection signal="pressed" from="Navigation/PauseButton" to="." method="_on_pause_toggle_requested"]
+[connection signal="toggle_requested" from="PauseMenu" to="." method="_on_pause_toggle_requested"]
+[connection signal="menu_requested" from="PauseMenu" to="." method="_on_menu_requested"]
+[connection signal="menu_requested" from="HUD" to="." method="_on_menu_requested"]
 [connection signal="restart_requested" from="HUD" to="." method="_on_restart_requested"]
 [connection signal="word_submitted" from="HUD" to="." method="_on_word_submitted"]

@@ -7,24 +7,30 @@ Strategic Type Defense is a single-player typing game. The pawn stays in place w
 | Scene or resource | Responsibility |
 | --- | --- |
 | [Main Menu](../menu/main_menu.tscn) | Project entry point. **Start** opens the starter level and **Endless** opens the scored survival run. |
-| [Game](../game/game.tscn) | Composes the configured level and HUD, routes submitted words, plays shot sounds, and handles run start, retry, and exit. |
+| [Game](../game/game.tscn) | Composes the level, HUD, and pause menu. Routes submitted words, plays shot sounds, and owns run start, pause, retry, and exit. |
 | [Endless Game](../game/endless_game.tscn) | Configures the shared Game scene with the Endless level, scoring rules, and breach limit. |
 | [Starter Level](../levels/starter_level.tscn) and [Endless Level](../levels/endless_level.tscn) | Share the playfield and shot resolution. Endless inherits the starter layout and supplies its own wave generator. |
+| [Starfield](../levels/starfield.gd) | Draws a fixed pool of dots at two scroll speeds. Dots wrap outside the viewport, and the pool is freed with the level. |
 | [Wave Runner](../levels/wave_runner.gd) | Plays wave-relative spawn cues, waits for active enemies to resolve, and starts the next authored or generated wave. |
 | [Wave Spawner](../levels/wave_spawner.tscn) | Instantiates enemies at the requested lane and assigns words. The level supplies the enemy scene, enemy container, and word bank. |
 | [Wave Definition](../levels/wave_definition.gd) and [Spawn Cue](../levels/spawn_cue.gd) | Shared data for authored and generated waves. A wave is a list of timed cues. |
 | [Wave Generator](../levels/wave_generator.gd) | Builds follow-up wave definitions with gradually larger groups and longer words, within the spawner's active enemy cap. |
-| [Enemy](../enemies/enemy.tscn) | Displays its assigned word, moves toward the defense line, and owns its base score. |
+| [Enemy](../enemies/enemy.tscn) and [Enemy Explosion](../enemies/EnemyExplosion.tscn) | The enemy owns its word, movement, and base score. The explosion plays the flash and debris when a hit destroys the enemy. |
 | [Score Tracker](../game/score_tracker.gd) | Owns points, kills, streaks, and recent hit history for one scored run. |
 | [Player Controller](../player/player_controller.tscn) and [Player Pawn](../player/player_pawn.tscn) | The controller chooses the beam endpoint after the level resolves the shot. The stationary pawn draws and fades the beam. |
 | [HUD](../ui/hud.tscn) | Owns the typing field and displays shot feedback, breaches, and the Endless score and summary. |
+| [Pause Menu](../ui/pause_menu.tscn) | Listens for the `pause` input action while the run is paused and offers Resume and Back to Menu. |
 | [Event Bus](../autoload/event_bus.gd) | Autoload that publishes `run_started` and `run_left` for listeners outside the Game scene. |
 
 ## Firing and breaches
 
 1. The HUD routes Enter and Space to the same submit handler. An empty submission does nothing. A nonempty submission clears the field and emits `word_submitted` with the lowercased word.
-2. Game plays the firing sound and forwards the word to the level. The level matches the entire word against active enemies. A hit draws a beam to the enemy and makes it inactive immediately. The enemy then fades out. A miss draws a beam straight up. Game plays the destruction or miss sound and sends the result to the HUD, which briefly shows `HIT` beside the typing field or a large `MISS` at screen center.
-3. An enemy that reaches the defense line emits `breached` and is removed. The spawner forwards the signal to the level, which increments its total and emits `breaches_changed`. Game updates the HUD. The starter level continues after breaches. Endless stops the level and disables typing at its breach limit, then shows a summary with **Retry**.
+2. Game plays the firing sound and forwards the word to the level. The level matches the entire word against active enemies. A hit draws a beam to the enemy and makes it inactive immediately. The ship and word fade while the explosion animation and debris play. The enemy is freed when both effects finish. A miss draws a beam straight up. Game plays the destruction or miss sound and sends the result to the HUD, which briefly shows `HIT` beside the typing field or a large `MISS` at screen center.
+3. An enemy that reaches the defense line emits `breached` and is removed. The spawner forwards the signal to the level, which increments its total and emits `breaches_changed`. Game updates the HUD. The starter level continues after breaches. Endless stops the level and disables typing at its breach limit, then shows a summary with **Retry** and **Back to Menu**. Neither button starts focused, so firing input cannot activate it as the summary appears.
+
+## Pausing a run
+
+Escape and the **Pause (Esc)** button both open the pause menu. Game pauses the scene tree so enemy movement, wave timing, score timing, and the starfield stop together. Escape or **Resume** restores typing focus and keeps the word in progress. **Back to Menu** leaves the run and clears the tree pause before the title screen opens.
 
 ## Authoring and playing waves
 
