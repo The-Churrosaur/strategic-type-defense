@@ -78,6 +78,18 @@ func _try_bullet_time() -> void:
 	if _charges == 0 or _bullet_time_running:
 		return
 	_charges -= 1
+	_start_bullet_time()
+
+
+func _collect_recovery_pickup() -> void:
+	if _charges < charge_capacity:
+		_charges += 1
+		_refresh_recovery()
+	elif not _bullet_time_running:
+		_start_bullet_time()
+
+
+func _start_bullet_time() -> void:
 	_bullet_time_running = true
 	_normal_time_scale = Engine.time_scale
 	Engine.time_scale *= bullet_time_speed
@@ -120,8 +132,7 @@ func _on_word_submitted(word: String) -> void:
 	if hit:
 		destruction_sound.play()
 		if target.is_recovery_pickup:
-			_charges = mini(_charges + 1, charge_capacity)
-			_refresh_recovery()
+			_collect_recovery_pickup()
 		elif _score != null:
 			_score.record_hit(target.base_score, target.word.length())
 	else:
