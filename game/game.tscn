@@ -12,10 +12,12 @@
 [node name="Game" type="Node"]
 script = ExtResource("1_game")
 level_scene = ExtResource("2_level")
+bullet_time_duration = 4.0
+bullet_time_speed = 0.25
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
-[node name="RecoveryTimer" type="Timer" parent="."]
+[node name="BulletTimeTimer" type="Timer" parent="."]
 ignore_time_scale = true
 one_shot = true
 
@@ -47,7 +49,7 @@ text = "Pause (Esc)"
 
 [node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
 
-[connection signal="timeout" from="RecoveryTimer" to="." method="_stop_bullet_time"]
+[connection signal="timeout" from="BulletTimeTimer" to="." method="_stop_bullet_time"]
 [connection signal="pressed" from="Navigation/PauseButton" to="." method="_on_pause_toggle_requested"]
 [connection signal="toggle_requested" from="PauseMenu" to="." method="_on_pause_toggle_requested"]
 [connection signal="menu_requested" from="PauseMenu" to="." method="_on_menu_requested"]

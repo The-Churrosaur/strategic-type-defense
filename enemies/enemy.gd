@@ -24,11 +24,13 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	position.y += fall_speed * delta
 	if position.y >= defense_y:
-		active = false
-		set_physics_process(false)
-		if not is_recovery_pickup:
+		if is_recovery_pickup:
+			active = false
+			set_physics_process(false)
+			queue_free()
+		else:
+			destroy()
 			breached.emit()
-		queue_free()
 
 
 func destroy() -> void:

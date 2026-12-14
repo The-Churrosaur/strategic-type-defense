@@ -7,9 +7,9 @@ Strategic Type Defense is a single-player typing game. The pawn stays in place w
 | Scene or resource | Responsibility |
 | --- | --- |
 | [Main Menu](../menu/main_menu.tscn) | Project entry point with a scrolling starfield. **Endless** opens the scored survival run. The **Start** button for the starter level is hidden. |
-| [Game](../game/game.tscn) | Composes the level, HUD, and pause menu. Routes submitted words, plays shot sounds, and owns recovery charges, bullet time, and run transitions. |
+| [Game](../game/game.tscn) | Composes the level, HUD, and pause menu. Routes submitted words, plays shot sounds, and owns bullet time and run transitions. |
 | [Endless Game](../game/endless_game.tscn) | Configures the shared Game scene with the Endless level, scoring rules, and breach limit. |
-| [Starter Level](../levels/starter_level.tscn) and [Endless Level](../levels/endless_level.tscn) | Share the playfield and shot resolution. Endless inherits the starter layout and supplies its own wave generator. |
+| [Starter Level](../levels/starter_level.tscn) and [Endless Level](../levels/endless_level.tscn) | Share the playfield, shot resolution, and breach recovery. Endless inherits the starter layout and supplies its own wave generator. |
 | [Starfield](../levels/starfield.gd) | Draws a fixed pool of dots at two scroll speeds in the title screen and during a run. Dots wrap outside the viewport, and the pool is freed with its scene. |
 | [Wave Runner](../levels/wave_runner.gd) | Plays wave-relative spawn cues, waits for active enemies to resolve, and starts the next authored or generated wave. |
 | [Wave Spawner](../levels/wave_spawner.tscn) | Instantiates enemies at the requested lane and assigns words. The level supplies the enemy scene, enemy container, and word bank. |
@@ -18,7 +18,7 @@ Strategic Type Defense is a single-player typing game. The pawn stays in place w
 | [Enemy](../enemies/enemy.tscn) and [Enemy Explosion](../enemies/EnemyExplosion.tscn) | The enemy owns its word, movement, and base score. The explosion plays the flash and debris when a hit destroys the enemy. |
 | [Score Tracker](../game/score_tracker.gd) | Owns points, kills, streaks, and recent hit history for one scored run. |
 | [Player Controller](../player/player_controller.tscn) and [Player Pawn](../player/player_pawn.tscn) | The controller chooses the beam endpoint after the level resolves the shot. The stationary pawn draws and fades the beam. |
-| [HUD](../ui/hud.tscn) | Owns the typing field and displays recovery charges, shot feedback, breaches, and the Endless score and summary. |
+| [HUD](../ui/hud.tscn) | Owns the typing field and displays shot feedback, breaches, and the Endless score and summary. |
 | [Pause Menu](../ui/pause_menu.tscn) | Listens for the `pause` input action while the run is paused and offers Resume and Back to Menu. |
 | [Event Bus](../autoload/event_bus.gd) | Autoload that publishes `run_started` and `run_left` for listeners outside the Game scene. |
 
@@ -26,7 +26,7 @@ Strategic Type Defense is a single-player typing game. The pawn stays in place w
 
 1. The HUD routes Enter and Space to the same submit handler. An empty submission does nothing. A nonempty submission clears the field and emits `word_submitted` with the lowercased word.
 2. Game plays the firing sound and forwards the word to the level. The level matches the entire word against active enemies. A hit draws a beam to the enemy and makes it inactive immediately. The ship and word fade while the explosion animation and debris play. The enemy is freed when both effects finish. A miss draws a beam straight up. Game plays the destruction or miss sound and sends the result to the HUD, which briefly shows `HIT` beside the typing field or a large `MISS` at screen center.
-3. An enemy that reaches the defense line emits `breached` and is removed. The spawner forwards the signal to the level, which increments its total and emits `breaches_changed`. Game updates the HUD. The starter level continues after breaches. Endless stops the level and disables typing at its breach limit, then shows a summary with **Retry** and **Back to Menu**. Neither button starts focused, so firing input cannot activate it as the summary appears.
+3. An ordinary enemy that reaches the defense line explodes and emits `breached`. The spawner forwards the signal to the level. The level shakes the playfield and destroys every other active enemy before reporting the breach, so enemies arriving together count as one breach. The HUD stays still. The clear awards no points or kills and never triggers a pickup's slowdown. Pending spawn cues continue after a nonfinal breach. At the Endless breach limit, Game stops spawning and disables typing while the last shake and explosions finish behind the summary. Neither **Retry** nor **Back to Menu** starts focused.
 
 ## Pausing a run
 
@@ -34,9 +34,9 @@ Escape and the **Pause (Esc)** button both open the pause menu. Game pauses the 
 
 ## Bullet time
 
-Press **Tab** during a run to spend a recovery charge. Game starts with one charge and can hold two. Each use slows the simulation to 40% for three real seconds and lowers gameplay SFX playback speed. Further presses during the effect leave the timer and charge count unchanged. The countdown freezes while paused. Shot feedback and the active-target WPM clock use real seconds. Game restores normal speed when the countdown expires, the run ends, or the scene exits. The Game scene exposes these tuning values in the Inspector.
+Hitting a recovery pickup automatically slows the simulation and lowers gameplay SFX playback speed. A pickup hit during an active slowdown leaves the current timer alone. The timer runs in real seconds and freezes while paused. Shot feedback and the active-target WPM clock also use real seconds. Game restores normal speed when the timer expires, the run ends, or the scene exits. The Game scene exposes duration, simulation speed, and SFX speed in the Inspector.
 
-Each generated wave schedules one [recovery pickup](../enemies/recovery_pickup.tscn) alongside a random spawn cue. The cyan diamond falls faster than ordinary enemies and uses one unique three-letter word. Hitting it grants one charge if there is room. At full charges, a hit starts bullet time without spending a charge if the effect is idle. During an active effect, hitting a pickup at full charges leaves the current countdown unchanged and queues nothing. Pickups leave score, kills, streak, and WPM unchanged. They use a separate slot from the ordinary enemy cap, disappear at the defense line without causing a breach, and are cleared when the next wave begins. Authored waves keep their scripted spawn list.
+Each generated wave schedules one [recovery pickup](../enemies/recovery_pickup.tscn) alongside a random spawn cue. The cyan diamond falls faster than ordinary enemies and uses one unique three-letter word. Pickups leave score, kills, streak, and WPM unchanged. They use a separate slot from the ordinary enemy cap, disappear at the defense line without causing a breach, and are cleared when the next wave begins. Authored waves keep their scripted spawn list.
 
 A successful activation plays Kenney's descending `phaserDown1.ogg` cue at its original playback speed. The clip is CC0. [Kenney Digital Audio](https://kenney.nl/assets/digital-audio)
 

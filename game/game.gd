@@ -8,8 +8,6 @@ const MAIN_MENU_PATH: String = "res://menu/main_menu.tscn"
 ## Zero keeps breaches informational.
 @export_range(0, 20, 1, "or_greater") var breach_limit: int = 0
 @export_group("Bullet Time")
-@export_range(0, 10, 1) var starting_charges: int = 1
-@export_range(1, 10, 1) var charge_capacity: int = 2
 @export_range(0.1, 10.0, 0.1, "suffix:s") var bullet_time_duration: float = 3.0
 @export_range(0.1, 1.0, 0.05) var bullet_time_speed: float = 0.4
 @export_range(0.1, 1.0, 0.05) var bullet_time_sfx_speed: float = 0.65
@@ -18,7 +16,6 @@ var _level: DefenseLevel
 var _score: ScoreTracker
 var _wave_number: int = 0
 var _run_ended: bool = false
-var _charges: int
 var _bullet_time_running: bool = false
 var _normal_time_scale: float
 var _normal_sound_pitches: Array[float] = []
@@ -30,14 +27,11 @@ var _normal_sound_pitches: Array[float] = []
 @onready var destruction_sound: AudioStreamPlayer = $DestructionSound
 @onready var miss_sound: AudioStreamPlayer = $MissSound
 @onready var bullet_time_sound: AudioStreamPlayer = $BulletTimeSound
-@onready var recovery_timer: Timer = $RecoveryTimer
+@onready var bullet_time_timer: Timer = $BulletTimeTimer
 @onready var shot_sounds: Array[AudioStreamPlayer] = [fire_sound, destruction_sound, miss_sound]
 
 
 func _ready() -> void:
-	_charges = mini(starting_charges, charge_capacity)
-	_refresh_recovery()
-	set_process(false)
 	if scoring_rules != null:
 		_score = ScoreTracker.new(scoring_rules)
 		_score.changed.connect(_refresh_score)
@@ -55,18 +49,6 @@ func _exit_tree() -> void:
 	_restore_normal_speed()
 
 
-func _input(event: InputEvent) -> void:
-	if _run_ended or not event.is_action(&"bullet_time", true):
-		return
-	get_viewport().set_input_as_handled()
-	if event.is_action_pressed(&"bullet_time", false, true):
-		_try_bullet_time()
-
-
-func _process(_delta: float) -> void:
-	_refresh_recovery()
-
-
 func _physics_process(delta: float) -> void:
 	# Time without a target shouldn't drain a combo between waves.
 	if _level.has_active_targets():
@@ -74,22 +56,9 @@ func _physics_process(delta: float) -> void:
 		_score.advance_active_time(delta / Engine.time_scale)
 
 
-func _try_bullet_time() -> void:
-	if _charges == 0 or _bullet_time_running:
-		return
-	_charges -= 1
-	_start_bullet_time()
-
-
-func _collect_recovery_pickup() -> void:
-	if _charges < charge_capacity:
-		_charges += 1
-		_refresh_recovery()
-	elif not _bullet_time_running:
-		_start_bullet_time()
-
-
 func _start_bullet_time() -> void:
+	if _bullet_time_running:
+		return
 	_bullet_time_running = true
 	_normal_time_scale = Engine.time_scale
 	Engine.time_scale *= bullet_time_speed
@@ -97,9 +66,7 @@ func _start_bullet_time() -> void:
 		_normal_sound_pitches.append(sound.pitch_scale)
 		sound.pitch_scale *= bullet_time_sfx_speed
 	bullet_time_sound.play()
-	recovery_timer.start(bullet_time_duration)
-	set_process(true)
-	_refresh_recovery()
+	bullet_time_timer.start(bullet_time_duration)
 
 
 func _restore_normal_speed() -> void:
@@ -113,14 +80,8 @@ func _restore_normal_speed() -> void:
 
 
 func _stop_bullet_time() -> void:
-	recovery_timer.stop()
+	bullet_time_timer.stop()
 	_restore_normal_speed()
-	set_process(false)
-	_refresh_recovery()
-
-
-func _refresh_recovery() -> void:
-	hud.show_recovery(_charges, charge_capacity, recovery_timer.time_left)
 
 
 func _on_word_submitted(word: String) -> void:
@@ -132,7 +93,7 @@ func _on_word_submitted(word: String) -> void:
 	if hit:
 		destruction_sound.play()
 		if target.is_recovery_pickup:
-			_collect_recovery_pickup()
+			_start_bullet_time()
 		elif _score != null:
 			_score.record_hit(target.base_score, target.word.length())
 	else:
@@ -156,6 +117,7 @@ func _on_breaches_changed(count: int) -> void:
 	if _run_ended:
 		return
 	hud.show_breaches(count, breach_limit)
+	destruction_sound.play()
 	if breach_limit == 0 or count < breach_limit:
 		return
 	_run_ended = true
