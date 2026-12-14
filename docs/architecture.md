@@ -6,11 +6,11 @@ Strategic Type Defense is a single-player typing game. The pawn stays in place w
 
 | Scene or resource | Responsibility |
 | --- | --- |
-| [Main Menu](../menu/main_menu.tscn) | Project entry point. **Start** opens the starter level and **Endless** opens the scored survival run. |
+| [Main Menu](../menu/main_menu.tscn) | Project entry point with a scrolling starfield. **Endless** opens the scored survival run. The **Start** button for the starter level is hidden. |
 | [Game](../game/game.tscn) | Composes the level, HUD, and pause menu. Routes submitted words, plays shot sounds, and owns run start, pause, retry, and exit. |
 | [Endless Game](../game/endless_game.tscn) | Configures the shared Game scene with the Endless level, scoring rules, and breach limit. |
 | [Starter Level](../levels/starter_level.tscn) and [Endless Level](../levels/endless_level.tscn) | Share the playfield and shot resolution. Endless inherits the starter layout and supplies its own wave generator. |
-| [Starfield](../levels/starfield.gd) | Draws a fixed pool of dots at two scroll speeds. Dots wrap outside the viewport, and the pool is freed with the level. |
+| [Starfield](../levels/starfield.gd) | Draws a fixed pool of dots at two scroll speeds in the title screen and during a run. Dots wrap outside the viewport, and the pool is freed with its scene. |
 | [Wave Runner](../levels/wave_runner.gd) | Plays wave-relative spawn cues, waits for active enemies to resolve, and starts the next authored or generated wave. |
 | [Wave Spawner](../levels/wave_spawner.tscn) | Instantiates enemies at the requested lane and assigns words. The level supplies the enemy scene, enemy container, and word bank. |
 | [Wave Definition](../levels/wave_definition.gd) and [Spawn Cue](../levels/spawn_cue.gd) | Shared data for authored and generated waves. A wave is a list of timed cues. |

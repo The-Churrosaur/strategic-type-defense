@@ -1,10 +1,11 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://cnvuk8a7pr7yw"]
 
-[ext_resource type="Script" path="res://menu/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://c34iyyovmwcxc" path="res://menu/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://game/game.tscn" id="2_game"]
 [ext_resource type="PackedScene" path="res://game/endless_game.tscn" id="3_endless"]
+[ext_resource type="Script" uid="uid://d1d740oxr8x40" path="res://levels/starfield.gd" id="4_1x3cv"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1402979570]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +16,7 @@ script = ExtResource("1_menu")
 game_scene = ExtResource("2_game")
 endless_scene = ExtResource("3_endless")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=595553249]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,27 +24,31 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Menu" type="VBoxContainer" parent="Center"]
+[node name="Menu" type="VBoxContainer" parent="Center" unique_id=1296519125]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="Center/Menu"]
+[node name="Title" type="Label" parent="Center/Menu" unique_id=2123372342]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Strategic Type Defense"
 horizontal_alignment = 1
 
-[node name="StartButton" type="Button" parent="Center/Menu"]
+[node name="StartButton" type="Button" parent="Center/Menu" unique_id=1736593579]
+visible = false
 custom_minimum_size = Vector2(120, 36)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Start"
 
-[node name="EndlessButton" type="Button" parent="Center/Menu"]
+[node name="EndlessButton" type="Button" parent="Center/Menu" unique_id=1411124755]
 custom_minimum_size = Vector2(120, 36)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Endless"
+
+[node name="Starfield" type="Node2D" parent="Center" unique_id=454575493]
+script = ExtResource("4_1x3cv")
 
 [connection signal="pressed" from="Center/Menu/StartButton" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="Center/Menu/EndlessButton" to="." method="_on_endless_button_pressed"]
