@@ -7,7 +7,7 @@ Strategic Type Defense is a single-player typing game. The pawn stays in place w
 | Scene or resource | Responsibility |
 | --- | --- |
 | [Main Menu](../menu/main_menu.tscn) | Project entry point with a scrolling starfield. **Endless** opens the scored survival run. The **Start** button for the starter level is hidden. |
-| [Game](../game/game.tscn) | Composes the level, HUD, and pause menu. Routes submitted words, plays shot sounds, and owns run start, pause, retry, and exit. |
+| [Game](../game/game.tscn) | Composes the level, HUD, and pause menu. Routes submitted words, plays shot sounds, and owns recovery charges, bullet time, and run transitions. |
 | [Endless Game](../game/endless_game.tscn) | Configures the shared Game scene with the Endless level, scoring rules, and breach limit. |
 | [Starter Level](../levels/starter_level.tscn) and [Endless Level](../levels/endless_level.tscn) | Share the playfield and shot resolution. Endless inherits the starter layout and supplies its own wave generator. |
 | [Starfield](../levels/starfield.gd) | Draws a fixed pool of dots at two scroll speeds in the title screen and during a run. Dots wrap outside the viewport, and the pool is freed with its scene. |
@@ -18,7 +18,7 @@ Strategic Type Defense is a single-player typing game. The pawn stays in place w
 | [Enemy](../enemies/enemy.tscn) and [Enemy Explosion](../enemies/EnemyExplosion.tscn) | The enemy owns its word, movement, and base score. The explosion plays the flash and debris when a hit destroys the enemy. |
 | [Score Tracker](../game/score_tracker.gd) | Owns points, kills, streaks, and recent hit history for one scored run. |
 | [Player Controller](../player/player_controller.tscn) and [Player Pawn](../player/player_pawn.tscn) | The controller chooses the beam endpoint after the level resolves the shot. The stationary pawn draws and fades the beam. |
-| [HUD](../ui/hud.tscn) | Owns the typing field and displays shot feedback, breaches, and the Endless score and summary. |
+| [HUD](../ui/hud.tscn) | Owns the typing field and displays recovery charges, shot feedback, breaches, and the Endless score and summary. |
 | [Pause Menu](../ui/pause_menu.tscn) | Listens for the `pause` input action while the run is paused and offers Resume and Back to Menu. |
 | [Event Bus](../autoload/event_bus.gd) | Autoload that publishes `run_started` and `run_left` for listeners outside the Game scene. |
 
@@ -31,6 +31,14 @@ Strategic Type Defense is a single-player typing game. The pawn stays in place w
 ## Pausing a run
 
 Escape and the **Pause (Esc)** button both open the pause menu. Game pauses the scene tree so enemy movement, wave timing, score timing, and the starfield stop together. Escape or **Resume** restores typing focus and keeps the word in progress. **Back to Menu** leaves the run and clears the tree pause before the title screen opens.
+
+## Bullet time
+
+Press **Tab** during a run to spend a recovery charge. Game starts with one charge and can hold two. Each use slows the simulation to 40% for three real seconds and lowers gameplay SFX playback speed. Further presses during the effect leave the timer and charge count unchanged. The countdown freezes while paused. Shot feedback and the active-target WPM clock use real seconds. Game restores normal speed when the countdown expires, the run ends, or the scene exits. The Game scene exposes these tuning values in the Inspector.
+
+Each generated wave schedules one [recovery pickup](../enemies/recovery_pickup.tscn) alongside a random spawn cue. The cyan diamond falls faster than ordinary enemies and uses one unique three-letter word. Hitting it grants one charge up to the cap and leaves score, kills, streak, and WPM unchanged. Pickups use a separate slot from the ordinary enemy cap. They disappear at the defense line without causing a breach, and any surviving pickup is cleared when the next wave begins. Authored waves keep their scripted spawn list.
+
+A successful activation plays Kenney's descending `phaserDown1.ogg` cue at its original playback speed. The clip is CC0. [Kenney Digital Audio](https://kenney.nl/assets/digital-audio)
 
 ## Authoring and playing waves
 
@@ -45,7 +53,7 @@ In the level scene, select **WaveRunner** and add a `WaveDefinition` resource to
 | **Min Word Length** and **Max Word Length** | Inclusive word-bank length range used when **Exact Word** is blank. |
 | **Fall Speed Multiplier** | Scales the enemy scene's own fall speed for this cue. |
 
-The level supplies the defense line to the spawner, then starts the runner. The runner attempts each scheduled spawn once. A full cap, an exact word already on screen, or no available word in the draw pile skips the attempt. Space authored cues so their intended overlap fits within the cap. Once the schedule is exhausted and all spawned enemies have been hit or breached, the runner waits for **Intermission Seconds** before starting the next wave. Hit enemies count as resolved as soon as their fade starts.
+The level supplies the defense line to the spawner, then starts the runner. The runner attempts each scheduled spawn once. A full cap, an exact word already on screen, or no available word in the draw pile skips the attempt. Space authored cues so their intended overlap fits within the cap. Once the schedule is exhausted and all ordinary enemies have been hit or breached, the runner waits for **Intermission Seconds** before starting the next wave. Hit enemies count as resolved as soon as their fade starts.
 
 Enable **Generate Procedurally** on a wave resource to put a generated wave anywhere in the list, including before an authored finale. With **Generate Followup Waves** enabled, the runner keeps generating after the list ends. Leave the list empty for a fully generated run, or turn off follow-ups for a finite sequence. The starter level uses a 1.5-second intermission and generates follow-up waves indefinitely. Setting a nonzero **Generation Seed** repeats the generated cue timings across runs. Word draws and random spawn positions vary independently.
 

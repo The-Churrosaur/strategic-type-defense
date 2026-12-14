@@ -6,6 +6,7 @@ signal breached
 
 @export var fall_speed: float = 30.0
 @export_range(0, 1000, 1, "or_greater") var base_score: int = 100
+@export var is_recovery_pickup: bool = false
 
 var word: String
 var defense_y: float
@@ -25,7 +26,8 @@ func _physics_process(delta: float) -> void:
 	if position.y >= defense_y:
 		active = false
 		set_physics_process(false)
-		breached.emit()
+		if not is_recovery_pickup:
+			breached.emit()
 		queue_free()
 
 

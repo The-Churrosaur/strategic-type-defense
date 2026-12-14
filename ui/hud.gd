@@ -9,6 +9,7 @@ signal menu_requested
 @onready var shot_feedback: Label = %ShotFeedback
 @onready var miss_feedback: Label = %MissFeedback
 @onready var breach_count: Label = %BreachCount
+@onready var recovery_status: Label = %RecoveryStatus
 @onready var feedback_timer: Timer = $FeedbackTimer
 @onready var score_display: Label = %ScoreDisplay
 @onready var run_over_panel: PanelContainer = %RunOverPanel
@@ -68,6 +69,13 @@ func show_breaches(count: int, limit: int = 0) -> void:
 	breach_count.text = "Breaches  %d / %d" % [count, limit] if limit > 0 else "Breaches  %d" % count
 
 
+func show_recovery(charges: int, capacity: int, seconds_left: float) -> void:
+	var text: String = "Bullet time [Tab]  %d / %d" % [charges, capacity]
+	if seconds_left > 0.0:
+		text += "   %.1fs" % seconds_left
+	recovery_status.text = text
+
+
 func show_score(wave: int, points: int, streak: int, combo: float, wpm: float) -> void:
 	score_display.text = "Wave %d     Score %d     Streak %d     ×%s     %d WPM" % [
 		wave, points, streak, str(combo), floori(wpm),
@@ -76,6 +84,7 @@ func show_score(wave: int, points: int, streak: int, combo: float, wpm: float) -
 
 
 func show_run_over(wave: int, points: int, kills: int, best_streak: int) -> void:
+	recovery_status.hide()
 	typing_box.editable = false
 	typing_box.clear()
 	set_typing_paused(true)

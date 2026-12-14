@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://levels/starter_level.tscn" id="2_level"]
@@ -7,12 +7,17 @@
 [ext_resource type="AudioStream" path="res://assets/sfx/destruction.wav" id="5_destruction"]
 [ext_resource type="AudioStream" path="res://assets/sfx/miss.wav" id="6_miss"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="7_pause"]
+[ext_resource type="AudioStream" path="res://assets/sfx/bullet_time.ogg" id="8_bullet_time"]
 
 [node name="Game" type="Node"]
 script = ExtResource("1_game")
 level_scene = ExtResource("2_level")
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="RecoveryTimer" type="Timer" parent="."]
+ignore_time_scale = true
+one_shot = true
 
 [node name="FireSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_fire")
@@ -24,6 +29,10 @@ volume_db = -5.0
 
 [node name="MissSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_miss")
+volume_db = -8.0
+
+[node name="BulletTimeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_bullet_time")
 volume_db = -8.0
 
 [node name="Navigation" type="CanvasLayer" parent="."]
@@ -38,6 +47,7 @@ text = "Pause (Esc)"
 
 [node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
 
+[connection signal="timeout" from="RecoveryTimer" to="." method="_stop_bullet_time"]
 [connection signal="pressed" from="Navigation/PauseButton" to="." method="_on_pause_toggle_requested"]
 [connection signal="toggle_requested" from="PauseMenu" to="." method="_on_pause_toggle_requested"]
 [connection signal="menu_requested" from="PauseMenu" to="." method="_on_menu_requested"]
