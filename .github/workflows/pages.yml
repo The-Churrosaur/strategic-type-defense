@@ -1,0 +1,89 @@
+name: Web build and Pages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      GODOT_VERSION: 4.6.2-stable
+      GODOT_MCP_BRIDGE_URL: ws://127.0.0.1:19080
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Restore Godot and the Web export template
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-web-bin
+            ~/.local/share/godot/export_templates/4.6.2.stable/web_nothreads_release.zip
+          key: godot-web-linux-x86_64-${{ env.GODOT_VERSION }}-v1
+
+      - name: Install Godot and the Web export template
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          release="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
+          editor="Godot_v${GODOT_VERSION}_linux.x86_64"
+          templates="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          template_dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output "$editor.zip" "$release/$editor.zip"
+          curl --fail --location --retry 3 --output "$templates" "$release/$templates"
+          printf '%s  %s\n' \
+            '30e6b6d141f0cd5bebd629ad1d0ef1324e60091bb20662d026b402ba58c59937' "$editor.zip" \
+            '942366dc4e27e7686a99da4d3cfb1b8ae8d3eb9444f6d8217eef16245b599ef2' "$templates" \
+            | sha256sum --check
+          mkdir -p "$HOME/godot-web-bin" "$template_dir"
+          unzip -q "$editor.zip" -d "$HOME/godot-web-bin"
+          mv "$HOME/godot-web-bin/$editor" "$HOME/godot-web-bin/godot"
+          chmod +x "$HOME/godot-web-bin/godot"
+          unzip -p "$templates" templates/web_nothreads_release.zip > "$template_dir/web_nothreads_release.zip"
+
+      - name: Export the game
+        shell: bash
+        run: |
+          godot="$HOME/godot-web-bin/godot"
+          mkdir -p builds/web
+          "$godot" --headless --path . --import
+          "$godot" --headless --path . --export-release Web builds/web/index.html
+          for file in index.html index.js index.wasm index.pck; do
+            test -s "builds/web/$file"
+          done
+
+      - name: Upload the Pages build
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: builds/web
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
