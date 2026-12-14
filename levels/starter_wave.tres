@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WaveDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://levels/wave_definition.gd" id="1_wave"]
+[ext_resource type="Script" path="res://levels/spawn_cue.gd" id="2_cue"]
+
+[sub_resource type="Resource" id="Resource_opening"]
+script = ExtResource("2_cue")
+lane = 2
+exact_word = "sky"
+
+[sub_resource type="Resource" id="Resource_left"]
+script = ExtResource("2_cue")
+at_seconds = 2.0
+lane = 1
+max_word_length = 4
+
+[sub_resource type="Resource" id="Resource_group"]
+script = ExtResource("2_cue")
+at_seconds = 4.0
+count = 3
+min_word_length = 4
+
+[resource]
+script = ExtResource("1_wave")
+cues = Array[ExtResource("2_cue")]([SubResource("Resource_opening"), SubResource("Resource_left"), SubResource("Resource_group")])
