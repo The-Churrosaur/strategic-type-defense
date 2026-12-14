@@ -1,0 +1,52 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="TypingBox" type="LineEdit" parent="."]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -196.0
+offset_top = -46.0
+offset_right = 196.0
+offset_bottom = -10.0
+theme_override_font_sizes/font_size = 20
+placeholder_text = "Type a word · Space or Enter to fire"
+alignment = 1
+max_length = 64
+keep_editing_on_text_submit = true
+
+[node name="ShotFeedback" type="Label" parent="."]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -43.0
+offset_bottom = -13.0
+theme_override_font_sizes/font_size = 20
+
+[node name="BreachCount" type="Label" parent="."]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -185.0
+offset_top = -43.0
+offset_right = -16.0
+offset_bottom = -13.0
+text = "Breaches  0"
+horizontal_alignment = 2
+
+[node name="FeedbackTimer" type="Timer" parent="."]
+wait_time = 0.55
+one_shot = true
+
+[connection signal="gui_input" from="TypingBox" to="." method="_on_typing_box_gui_input"]
+[connection signal="text_submitted" from="TypingBox" to="." method="_submit_word"]
+[connection signal="timeout" from="FeedbackTimer" to="." method="_on_feedback_timer_timeout"]

@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/wave_spawner.gd" id="1_spawner"]
+
+[node name="WaveSpawner" type="Node"]
+script = ExtResource("1_spawner")
+
+[node name="SpawnTimer" type="Timer" parent="."]
+
+[connection signal="timeout" from="SpawnTimer" to="." method="_spawn_enemy"]

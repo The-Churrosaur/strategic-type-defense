@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://levels/starter_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+
+[node name="Game" type="Node"]
+script = ExtResource("1_game")
+
+[node name="Level" parent="." instance=ExtResource("2_level")]
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="Navigation" type="CanvasLayer" parent="."]
+
+[node name="MenuButton" type="Button" parent="Navigation"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 144.0
+offset_bottom = 48.0
+text = "Back to Menu"
+
+[connection signal="pressed" from="Navigation/MenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="breaches_changed" from="Level" to="HUD" method="show_breaches"]
+[connection signal="word_submitted" from="HUD" to="." method="_on_word_submitted"]

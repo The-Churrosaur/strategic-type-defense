@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://7iq1yigxdf2r"
+path="res://.godot/imported/ortho_blender_setup.obj-6925c3d0997d58858a5ec32d08ae04da.mesh"
+
+[deps]
+
+files=["res://.godot/imported/ortho_blender_setup.obj-6925c3d0997d58858a5ec32d08ae04da.mesh"]
+
+source_file="res://assets/old/ortho_blender_setup.obj"
+dest_files=["res://.godot/imported/ortho_blender_setup.obj-6925c3d0997d58858a5ec32d08ae04da.mesh", "res://.godot/imported/ortho_blender_setup.obj-6925c3d0997d58858a5ec32d08ae04da.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -1,0 +1,10 @@
+/.godot/
+/builds/
+/.tools/godot-editor-mcp/
+/.tools/godot-editor-mcp.toml
+/.tools/skills/
+
+# Local art editor backups
+*~
+*.blend1
+*-autosave.kra

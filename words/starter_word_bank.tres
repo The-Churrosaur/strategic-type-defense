@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WordBank" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://words/word_bank.gd" id="1_bank"]
+
+[resource]
+script = ExtResource("1_bank")
+three_letters = PackedStringArray("ace", "air", "arc", "ash", "bay", "bee", "bin", "bit", "bow", "bus", "cog", "cue", "dew", "dip", "fin", "fog", "gem", "hex", "ice", "ink", "jet", "key", "map", "sky", "sun")
+four_letters = PackedStringArray("axis", "beam", "bolt", "calm", "claw", "coil", "core", "dawn", "deck", "dock", "echo", "edge", "fade", "fuse", "gear", "glow", "grid", "gust", "halo", "lens", "moon", "reef", "rift", "sail", "wave")
+five_letters = PackedStringArray("alert", "amber", "array", "beach", "blaze", "blink", "brake", "cable", "cargo", "cloud", "comet", "crane", "delta", "drift", "flare", "glide", "hatch", "laser", "lunar", "orbit", "pulse", "radar", "relay", "solar", "spark")
+six_letters = PackedStringArray("anchor", "backup", "beacon", "breeze", "bridge", "button", "camera", "circle", "copper", "crater", "engine", "flight", "freeze", "harbor", "magnet", "meadow", "meteor", "module", "needle", "oxygen", "planet", "rocket", "sensor", "shield", "signal")
+seven_letters = PackedStringArray("antenna", "archive", "balloon", "battery", "capsule", "carrier", "channel", "circuit", "compass", "control", "crystal", "eclipse", "glacier", "gravity", "horizon", "landing", "network", "outpost", "pattern", "reactor", "scanner", "shuttle", "station", "thunder", "voltage")
+eight_letters = PackedStringArray("altitude", "assemble", "asteroid", "blastoff", "boundary", "corridor", "daybreak", "dispatch", "distance", "fireball", "forecast", "gradient", "headlamp", "magnetic", "midnight", "mountain", "overhead", "overload", "platform", "pressure", "receiver", "rotation", "spectrum", "terminal", "velocity")
+nine_letters = PackedStringArray("alignment", "ascending", "avalanche", "blueprint", "broadcast", "clearance", "clockwork", "countdown", "crescendo", "firelight", "frequency", "generator", "lifeboats", "lightning", "mechanism", "moonlight", "navigator", "outermost", "perimeter", "propeller", "radiation", "satellite", "spacesuit", "telescope", "warehouse")
