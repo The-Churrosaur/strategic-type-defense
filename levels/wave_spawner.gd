@@ -44,6 +44,7 @@ func spawn(cue: SpawnCue) -> void:
 
 	var enemy: Enemy = enemy_scene.instantiate()
 	enemy.word = word
+	enemy.fall_speed *= cue.fall_speed_multiplier
 	enemy.defense_y = _defense_y
 	enemy.position = Vector2(_lane_position(cue.lane), spawn_y)
 	enemy.breached.connect(enemy_breached.emit)

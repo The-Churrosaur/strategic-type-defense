@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://menu/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://game/game.tscn" id="2_game"]
+[ext_resource type="PackedScene" path="res://game/endless_game.tscn" id="3_endless"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -12,6 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 game_scene = ExtResource("2_game")
+endless_scene = ExtResource("3_endless")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -37,4 +39,11 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Start"
 
+[node name="EndlessButton" type="Button" parent="Center/Menu"]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Endless"
+
 [connection signal="pressed" from="Center/Menu/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="Center/Menu/EndlessButton" to="." method="_on_endless_button_pressed"]

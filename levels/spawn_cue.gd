@@ -12,3 +12,4 @@ enum Lane { RANDOM, LEFT, CENTER, RIGHT }
 @export var exact_word: String = ""
 @export_range(3, 9) var min_word_length: int = 3
 @export_range(3, 9) var max_word_length: int = 5
+@export_range(0.1, 4.0, 0.05, "or_greater") var fall_speed_multiplier: float = 1.0

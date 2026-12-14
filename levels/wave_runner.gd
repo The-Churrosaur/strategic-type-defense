@@ -2,6 +2,8 @@ class_name WaveRunner
 extends Node
 ## Plays the level's wave list and can generate follow-up waves on demand.
 
+signal wave_started(number: int)
+
 class ScheduledSpawn:
 	var time: float
 	var order: int
@@ -15,11 +17,11 @@ class ScheduledSpawn:
 @export var spawner: WaveSpawner
 @export var authored_waves: Array[WaveDefinition] = []
 @export var generate_followup_waves: bool = false
+@export var generator: WaveGenerator = WaveGenerator.new()
 ## Zero chooses a fresh seed on each run.
 @export var generation_seed: int = 0
 @export_range(0.0, 10.0, 0.1, "or_greater", "suffix:s") var intermission_seconds: float = 1.5
 
-var _generator := WaveGenerator.new()
 var _rng := RandomNumberGenerator.new()
 var _wave_index: int = -1
 var _generated_waves: int = 0
@@ -85,10 +87,11 @@ func _begin_next_wave() -> void:
 	_elapsed = 0.0
 	_intermission_left = intermission_seconds
 	_play_due_spawns()
+	wave_started.emit(_wave_index + 1)
 
 
 func _generate_wave() -> WaveDefinition:
-	var wave: WaveDefinition = _generator.generate(_generated_waves, spawner.max_active_enemies, _rng)
+	var wave: WaveDefinition = generator.generate(_generated_waves, spawner.max_active_enemies, _rng)
 	_generated_waves += 1
 	return wave
 

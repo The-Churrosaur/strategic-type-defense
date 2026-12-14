@@ -5,6 +5,7 @@ extends Node2D
 signal breached
 
 @export var fall_speed: float = 30.0
+@export_range(0, 1000, 1, "or_greater") var base_score: int = 100
 
 var word: String
 var defense_y: float

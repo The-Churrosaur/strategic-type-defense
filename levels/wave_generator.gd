@@ -1,5 +1,5 @@
 class_name WaveGenerator
-extends RefCounted
+extends Resource
 ## Builds follow-up waves using the same cues as authored waves.
 
 

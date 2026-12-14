@@ -9,8 +9,7 @@
 
 [node name="Game" type="Node"]
 script = ExtResource("1_game")
-
-[node name="Level" parent="." instance=ExtResource("2_level")]
+level_scene = ExtResource("2_level")
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
@@ -36,5 +35,5 @@ offset_bottom = 48.0
 text = "Back to Menu"
 
 [connection signal="pressed" from="Navigation/MenuButton" to="." method="_on_menu_button_pressed"]
-[connection signal="breaches_changed" from="Level" to="HUD" method="show_breaches"]
+[connection signal="restart_requested" from="HUD" to="." method="_on_restart_requested"]
 [connection signal="word_submitted" from="HUD" to="." method="_on_word_submitted"]

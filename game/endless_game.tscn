@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://game/game.tscn" id="1_game"]
+[ext_resource type="PackedScene" path="res://levels/endless_level.tscn" id="2_level"]
+[ext_resource type="Resource" path="res://game/endless_scoring.tres" id="3_rules"]
+
+[node name="EndlessGame" instance=ExtResource("1_game")]
+level_scene = ExtResource("2_level")
+scoring_rules = ExtResource("3_rules")
+breach_limit = 3

@@ -67,6 +67,61 @@ horizontal_alignment = 2
 wait_time = 0.55
 one_shot = true
 
+[node name="ScoreDisplay" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -630.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
+
+[node name="RunOverPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -95.0
+offset_right = 200.0
+offset_bottom = 95.0
+
+[node name="Margin" type="MarginContainer" parent="RunOverPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Summary" type="VBoxContainer" parent="RunOverPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="RunOverPanel/Margin/Summary"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Run Over"
+horizontal_alignment = 1
+
+[node name="RunSummary" type="Label" parent="RunOverPanel/Margin/Summary"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="RunOverPanel/Margin/Summary"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Retry"
+
 [connection signal="gui_input" from="TypingBox" to="." method="_on_typing_box_gui_input"]
 [connection signal="text_submitted" from="TypingBox" to="." method="_submit_word"]
 [connection signal="timeout" from="FeedbackTimer" to="." method="_on_feedback_timer_timeout"]
+[connection signal="pressed" from="RunOverPanel/Margin/Summary/RetryButton" to="." method="_on_retry_button_pressed"]
